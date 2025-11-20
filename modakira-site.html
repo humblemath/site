@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مذكرة رقم: 19 (الجزء الأول) - مفهوم الدالة</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            /* Color Palette */
+            --bg-color: #f8f9fa;
+            --text-color: #2c3e50;
+            --accent-primary: #2980b9; /* Blue */
+            --accent-secondary: #27ae60; /* Green */
+            --card-bg: #ffffff;
+            
+            /* Custom Colors from LaTeX */
+            --col-water: #eef2f3;
+            --col-water-border: #000000;
+            --col-orange-bg: #fff3e0;
+            --col-orange-border: #ff9800;
+            --col-magenta-bg: #fce4ec;
+            --col-magenta-border: #e91e63;
+            --col-lime-bg: #f9fbe7;
+            --col-lime-border: #cddc39;
+
+            /* Spacing */
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 2rem;
+
+            /* Transitions */
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Amiri', serif; /* Classic Arabic font for body */
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.8;
+            font-size: 18px;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Cairo', sans-serif; /* Modern headings */
+            margin-bottom: var(--spacing-md);
+            font-weight: 700;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: var(--spacing-md) var(--spacing-lg);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent-primary);
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-color);
+            margin-left: var(--spacing-md);
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem;
+            transition: color var(--transition-speed);
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-primary);
+        }
+
+        /* Main Layout */
+        .main-container {
+            max-width: 900px;
+            margin: 100px auto 40px; /* Top margin for fixed nav */
+            padding: 0 var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        /* Header Info Boxes (Mimicking tcolorbox) */
+        .info-box {
+            background: var(--card-bg);
+            border: 2px solid var(--col-water-border);
+            border-radius: 12px;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+            transition: transform var(--transition-speed);
+        }
+
+        .info-box:hover {
+            transform: translateY(-2px);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .info-item strong {
+            color: var(--accent-primary);
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* Lesson Stages (The 'Les' environment) */
+        .lesson-stage {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            overflow: hidden;
+            opacity: 0; /* For animation */
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .lesson-stage.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stage-header {
+            background: var(--accent-primary);
+            color: white;
+            padding: var(--spacing-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .stage-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .stage-time {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .stage-content {
+            padding: var(--spacing-lg);
+        }
+
+        /* Definition Boxes (Defm, Defo, Defl) */
+        .def-box {
+            border-right: 5px solid;
+            border-radius: 8px;
+            padding: var(--spacing-md);
+            margin: var(--spacing-md) 0;
+            background: #fff;
+        }
+
+        .def-magenta {
+            background-color: var(--col-magenta-bg);
+            border-color: var(--col-magenta-border);
+        }
+        .def-orange {
+            background-color: var(--col-orange-bg);
+            border-color: var(--col-orange-border);
+        }
+        .def-lime {
+            background-color: var(--col-lime-bg);
+            border-color: var(--col-lime-border);
+        }
+
+        .def-title {
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            margin-bottom: var(--spacing-sm);
+            display: block;
+            font-size: 1.1em;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: var(--spacing-md) 0;
+            font-family: 'Inter', sans-serif; /* Numbers look better in sans */
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin-right: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Graph Placeholder (SVG) */
+        .graph-container {
+            display: flex;
+            justify-content: center;
+            margin: var(--spacing-md) 0;
+        }
+        
+        svg.simple-plot {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+
+        /* Utility */
+        .highlight-text {
+            background-color: #fff176;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .center-text {
+            text-align: center;
+        }
+
+        .math-block {
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: var(--spacing-sm);
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-title">الأستاذ: براشد. ح</div>
+        <div class="nav-links">
+            <a href="#info">معلومات الدرس</a>
+            <a href="#activity">النشاط</a>
+            <a href="#definition">المفهوم</a>
+            <a href="#applications">التطبيقات</a>
+        </div>
+    </nav>
+
+    <main class="main-container">
+
+        <section id="info" class="fade-in">
+            <div class="info-box">
+                <div class="info-grid">
+                    <div class="info-item"><strong>ثانوية:</strong> الشهيد شقرون زوبير</div>
+                    <div class="info-item"><strong>الأستاذ:</strong> براشد. ح</div>
+                    <div class="info-item"><strong>المستوى:</strong> 1 جذع مشترك علوم وتكنولوجيا</div>
+                    <div class="info-item"><strong>السنة الدراسية:</strong> 2025 - 2026</div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-grid">
+                    <div class="info-item"><strong>مذكرة رقم:</strong> 19 (الجزء الأول)</div>
+                    <div class="info-item"><strong>الحجم الساعي:</strong> 3 سا</div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-grid">
+                    <div class="info-item"><strong>ميدان التعلم:</strong> الجبر</div>
+                    <div class="info-item"><strong>الوحدة التعلمية:</strong> عموميات على الدوال</div>
+                    <div class="info-item"><strong>الموضوع:</strong> مفهوم الدالة</div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <p><strong>المكتسبات القبلية:</strong> الأعداد والحساب، الدوال الخطية، الدوال التآلفية.</p>
+                <p><strong>الكفاءات المستهدفة:</strong> تحديد دالة (متغيرها، مجموعة تعريفها، مجموعة قيمها).</p>
+                <p><strong>المراجع:</strong> المنهاج، الوثيقة المرافقة، التدرجات السنوية، الكتاب المدرسي، مذكرات خارجية.</p>
+            </div>
+        </section>
+
+        <section id="activity" class="lesson-stage">
+            <div class="stage-header">
+                <span class="stage-title">مرحلة الانطلاق</span>
+                <span class="stage-time">30 د</span>
+            </div>
+            <div class="stage-content">
+                <h3>نشاط:</h3>
+                <p>$f$ هي الدالة الخطية التي معاملها 2.</p>
+                
+                <ol>
+                    <li>انقل الجدول التالي ثم أتممه:
+                        <div class="math-block">
+                        $$
+                        \begin{array}{|c|c|c|c|c|}
+                        \hline
+                        x & -3 & \dots & 0 & 3  \\
+                        \hline
+                        f(x) & \dots & -2 & \dots & \dots \\
+                        \hline
+                        \end{array}
+                        $$
+                        </div>
+                    </li>
+                    <li>عيّن العدد الحقيقي $a$ حيث النقطة $M\left(a ; \dfrac{2}{3} \right)$ تنتمي إلى المستقيم الذي يمثل الدالة الخطية $f$.</li>
+                    <li>عيّن العدد الحقيقي $b$ حيث النقطة $M'\left(5 ; b \right)$ تنتمي إلى المستقيم الذي يمثل الدالة الخطية $f$.</li>
+                    <li>مثّل بيانيا الدالة $f$.</li>
+                </ol>
+
+                <hr style="margin: 2rem 0; border: 0; border-top: 1px dashed #ccc;">
+
+                <h3>الحل:</h3>
+                <ol>
+                    <li>
+                        ملء الجدول:
+                        <div class="math-block">
+                        $$
+                        \begin{array}{|c|c|c|c|c|}
+                        \hline
+                        x & -3 & -1 & 0 & 3  \\
+                        \hline
+                        f(x) & -6 & -2 & 0 & 6 \\
+                        \hline
+                        \end{array}
+                        $$
+                        </div>
+                    </li>
+                    <li>
+                        لدينا $2 \times a = \frac{2}{3}$ منه:
+                        $$ a = \frac{2}{3} \times \frac{1}{2} = \frac{1}{3} $$
+                    </li>
+                    <li>
+                        لدينا $2 \times 5 = b$ منه:
+                        $$ b = 10 $$
+                    </li>
+                    <li>
+                        التمثيل البياني ($y=2x$):
+                        <div class="graph-container">
+                            <svg width="300" height="300" viewBox="-150 -150 300 300" class="simple-plot">
+                                <defs>
+                                    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                                        <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#eee" stroke-width="1"/>
+                                    </pattern>
+                                </defs>
+                                <rect x="-150" y="-150" width="300" height="300" fill="url(#grid)" />
+                                
+                                <line x1="-140" y1="0" x2="140" y2="0" stroke="black" stroke-width="1.5" marker-end="url(#arrow)" />
+                                <line x1="0" y1="140" x2="0" y2="-140" stroke="black" stroke-width="1.5" marker-end="url(#arrow)" />
+                                <text x="130" y="15" font-family="sans-serif" font-size="12">x</text>
+                                <text x="5" y="-130" font-family="sans-serif" font-size="12">y</text>
+                                
+                                <line x1="-60" y1="120" x2="60" y2="-120" stroke="blue" stroke-width="2" />
+                                <text x="65" y="-110" fill="blue" font-size="12">y=2x</text>
+                            </svg>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="definition" class="lesson-stage">
+            <div class="stage-header">
+                <span class="stage-title">مرحلة التكوين</span>
+                <span class="stage-time">25 د</span>
+            </div>
+            <div class="stage-content">
+                
+                <div class="center-text">
+                    <span class="highlight-text" style="background-color: #dcedc8;">مفهوم دالة</span>
+                </div>
+
+                <div class="def-box def-magenta">
+                    <span class="def-title">تعريف:</span>
+                    <p>ليكن $D$ جزءاً من $\mathbb{R}$ أو $\mathbb{R}$.</p>
+                    <p>نعرّف دالة $f$ على $D$ عندما نرفق بكل عدد حقيقي $x$ من $D$ <strong>عدداً حقيقياً وحيداً</strong> نرمز إليه بالرمز $f(x)$.</p>
+                    
+                    <ul>
+                        <li>$D$ هي مجموعة تعريف الدالة $f$.</li>
+                        <li>نسمي العدد الحقيقي $f(x)$ صورة $x$ بالدالة $f$.</li>
+                        <li>نقول إن $x$ سابقة للعدد $f(x)$ بالدالة $f$.</li>
+                    </ul>
+                    
+                    $$ f : D \to \mathbb{R} $$
+                    $$ x \mapsto y = f(x) $$
+                    
+                    <p>في هذه الكتابة، $x$ يمثل المتغير و $y$ مرتبط بالمتغير $x$ ($y$ بدلالة $x$) أو ($f(x)$ بدلالة $x$).</p>
+                </div>
+
+                <div class="def-box def-lime">
+                    <span class="def-title">ملاحظة هامة:</span>
+                    <p>من المهم التمييز بين الرموز $f$ و $f(x)$.</p>
+                    <ul>
+                        <li>عندما نكتب $f$ فإننا نقصد الدالة $f$.</li>
+                        <li>وعندما نكتب $f(x)$ فإننا نقصد العدد $f(x)$ أيّ صورة $x$ بالدالة $f$.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="lesson-stage">
+            <div class="stage-header">
+                <span class="stage-title">طرائق تعريف دالة</span>
+                <span class="stage-time">20 د</span>
+            </div>
+            <div class="stage-content">
+                <div class="def-box def-orange">
+                    <p>يمكن تعريف دالة $f$ على مجموعة $D$ بإحدى الطرق التالية:</p>
+                    <ul>
+                        <li><strong>دستور:</strong> (عبارة $f(x)$ بدلالة $x$)</li>
+                        <li><strong>تمثيل بياني.</strong></li>
+                        <li><strong>جدول قيم.</strong></li>
+                    </ul>
+                </div>
+
+                <h3>دالة معرفة بدستور</h3>
+                <h4>مثال:</h4>
+                <p>العبارة: "$f$ هي الدالة المعرفة على المجال $[-2; 2]$ بــ : $f(x) = x^2 + 2$" تعني:</p>
+                <ul>
+                    <li>مجموعة تعريف الدالة $f$ هي المجال $[-2; 2]$. ونكتب $D_f=[-2;2]$.</li>
+                    <li>لكل عدد حقيقي $x$ من المجال $[-2; 2]$ نرفق العدد $x^2 + 2$.</li>
+                </ul>
+                <p>هكذا نرفق بالعدد $-1$ العدد $(-1)^2 + 2  = 3$، إذن $f(-1) = 3$.</p>
+                <p>ونقول أن $3$ هو صورة $-1$ بالدالة $f$.</p>
+                <p>لدينا $f(1)=3$، أيّ أنّ العددين $1$ و $-1$ لهما نفس الصورة بالدالة $f$.</p>
+
+                <div class="def-box def-lime">
+                    <span class="def-title">ملاحظة:</span>
+                    لا يمكن أن يكون لعدد حقيقي من مجموعة التعريف عدة صور، لكن يمكن أن يكون للصورة عدة سوابق.
+                </div>
+            </div>
+        </section>
+
+        <section id="applications" class="lesson-stage">
+            <div class="stage-header">
+                <span class="stage-title">مرحلة الاستثمار - تطبيق 1</span>
+                <span class="stage-time">20 د</span>
+            </div>
+            <div class="stage-content">
+                <h3>تمرين 15، 16 ص 74</h3>
+                <h4>الحل:</h4>
+                <ol>
+                    <li>
+                        لتكن $f$ الدالة التي ترفق بكل عدد حقيقي $x$ مقلوب مجموع هذا العدد والعدد 3.
+                        $$ f: x \mapsto \frac{1}{x+3} $$
+                    </li>
+                    <li>
+                        لتكن $g$ الدالة التي ترفق بكل عدد حقيقي $x$ حاصل قسمة مجموع هذا العدد و 2 على مربعه.
+                        $$ g: x \mapsto \frac{x+2}{x^2} $$
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="lesson-stage">
+            <div class="stage-header">
+                <span class="stage-title">مرحلة الاستثمار - تطبيق 2</span>
+                <span class="stage-time">20 د</span>
+            </div>
+            <div class="stage-content">
+                <h3>تمرين 11 ص 72: هل يمثل المنحنى دالة؟</h3>
+                <h4>الحل:</h4>
+                <ol>
+                    <li>يمثّل دالة.</li>
+                    <li>لا يمثل دالة. (يوجد أكثر من نقطة تنتمي إلى المنحنى ولها نفس الفاصلة $x=-2$).</li>
+                    <li>لا يمثل دالة. (يوجد أكثر من نقطة تنتمي إلى المنحنى ولها نفس الفاصلة $x=1$).</li>
+                    <li>يمثّل دالة.</li>
+                    <li>يمثّل دالة.</li>
+                    <li>لا يمثل دالة. (يوجد أكثر من نقطة تنتمي إلى المنحنى ولها نفس الفاصلة $\displaystyle x=-\frac{3}{2}$).</li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="lesson-stage">
+            <div class="stage-header">
+                <span class="stage-title">مرحلة الاستثمار - تطبيق 3</span>
+                <span class="stage-time">20 د</span>
+            </div>
+            <div class="stage-content">
+                <h3>تمرين 13 ص 73</h3>
+                <h4>الحل:</h4>
+                <ol>
+                    <li>
+                        لا يمكن التعبير عن وزن الفرد بدلالة قامته.
+                        <br><strong>التبرير:</strong> اذا اعتبرنا $P$ الدالة التي تعبر عن الوزن بدلالة القامة المعرفة بالجدول فإننّا نجد $P(1.6)=59$ و $P(1.6)=55$ وهذا تناقض.
+                    </li>
+                    <li>
+                        لا يمكن التعبير عن قامة الفرد بدلالة وزنه.
+                        <br><strong>التبرير:</strong> اذا اعتبرنا $T$ الدالة التي تعبر عن القامة بدلالة الوزن المعرفة بالجدول فإننّا نجد $T(55)=1.55$ و $T(55)=1.6$ وهذا تناقض.
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="lesson-stage">
+            <div class="stage-header">
+                <span class="stage-title">مرحلة التكوين - تعيين مجموعة التعريف</span>
+                <span class="stage-time">20 د</span>
+            </div>
+            <div class="stage-content">
+                <div class="def-box def-magenta">
+                    <span class="def-title">طريقة:</span>
+                    <p>تعيين مجموعة تعريف دالة يعني تعيين مجموعة الأعداد الحقيقية التي يمكن حساب صورتها بالدالة.</p>
+                    <p>لتعيين مجموعة تعريف دالة نتمعن في الدستور المعرِّف للدالة:</p>
+                    <ul>
+                        <li>إذا كان الدستور يتضمن <strong>مقاماً</strong> يظهر فيه المتغير $x$، يجب <strong>رفض قيم $x$ التي تعدم المقام</strong>.</li>
+                        <li>إذا كان الدستور يتضمن <strong>جذراً تربيعياً</strong> يظهر تحته المتغير $x$، يجب <strong>رفض قيم $x$ التي تجعل العبارة تحت الجذر التربيعي سالبة تماماً</strong> (يجب أن يكون ما تحت الجذر $\ge 0$).</li>
+                    </ul>
+                </div>
+
+                <h4>مثال:</h4>
+                <p>الدالة $\displaystyle f : x \mapsto \frac{1}{x}$ معرّفة من أجل كل عدد حقيقي غير معدوم.</p>
+                <p>منه مجموعة تعريف الدالة $f$ هي: $$ D_f=\mathbb{R}^*= ]-\infty;0[ \cup ]0;+\infty[ $$</p>
+            </div>
+        </section>
+
+        <section class="lesson-stage">
+            <div class="stage-header">
+                <span class="stage-title">مرحلة الاستثمار - تطبيق 4</span>
+                <span class="stage-time">25 د</span>
+            </div>
+            <div class="stage-content">
+                <h3>تمرين 19 ص 74</h3>
+                <h4>الحل:</h4>
+                <ol>
+                    <li>
+                        $f$ معرّفة من أجل كل عدد حقيقي $x$.
+                        $$ D_f=\mathbb{R} $$
+                    </li>
+                    <li>
+                        $g$ معرّفة من أجل كل عدد حقيقي $x$ حيث $-x+3 \neq 0$.
+                        <br>نضع $-x+3 \neq 0$ منه $-x \neq -3$ منه $x \neq 3$.
+                        $$ D_g=\mathbb{R}-\{ 3 \}= ]-\infty;3[ \cup ]3;+\infty[ $$
+                    </li>
+                    <li>
+                        $h$ معرّفة من أجل كل عدد حقيقي $x$ حيث $2-3x \geq 0$.
+                        <br>نضع $2-3x \geq 0$ منه $-3x \geq -2$ منه $\displaystyle x \leq \frac{2}{3}$.
+                        $$ D_h= \left] -\infty;\frac{2}{3} \right] $$
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Animation on Scroll Logic
+        document.addEventListener("DOMContentLoaded", function() {
+            const observerOptions = {
+                root: null,
+                rootMargin: "0px",
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                        observer.unobserve(entry.target); // Only animate once
+                    }
+                });
+            }, observerOptions);
+
+            const elements = document.querySelectorAll('.lesson-stage, .info-box');
+            elements.forEach(el => {
+                // Add base fade-in class if not present in HTML directly for lesson-stages
+                if(el.classList.contains('info-box')) {
+                    // Info boxes animate slightly differently or use standard CSS
+                } else {
+                    observer.observe(el);
+                }
+            });
+        });
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if(target) {
+                    const headerOffset = 100;
+                    const elementPosition = target.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+        
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: "smooth"
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
